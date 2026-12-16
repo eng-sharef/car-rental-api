@@ -1,0 +1,33 @@
+GET http://localhost:5249/brands
+
+###
+GET http://localhost:5249/cars
+
+###
+POST http://localhost:5249/cars
+Content-Type: application/json
+
+{
+  "model": "Corolla",
+  "year": 2022,
+  "dailyPrice": 35,
+  "brandId": 1
+}
+
+###
+GET http://localhost:5249/cars/1
+
+###
+PUT http://localhost:5249/cars/1
+Content-Type: application/json
+
+{
+  "model": "Corolla",
+  "year": 2023,
+  "dailyPrice": 40,
+  "isAvailable": true,
+  "brandId": 1
+}
+
+###
+DELETE http://localhost:5249/cars/1
