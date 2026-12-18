@@ -13,11 +13,77 @@ public static class CarsEndpoints
     {
         var group = app.MapGroup("/cars");
 
-        // GET /cars
-        group.MapGet("/", async (CarRentalContext dbContext) =>
+    
+     // GET /cars?search=&brandId=&minPrice=&maxPrice=&year=&available=&sortBy=&page=&pageSize=
+        group.MapGet("/", async (
+            CarRentalContext dbContext,
+            string? search,
+            int? brandId,
+            decimal? minPrice,
+            decimal? maxPrice,
+            int? year,
+            bool? available,
+            string? sortBy,
+            int page = 1,
+            int pageSize = 10) =>
         {
-            var cars = await dbContext.Cars
-                .AsNoTracking()
+            if (page < 1 || pageSize < 1 || pageSize > 50)
+            {
+                return Results.BadRequest("page must be at least 1, and pageSize must be between 1 and 50.");
+            }
+
+            if (minPrice.HasValue && maxPrice.HasValue && minPrice > maxPrice)
+            {
+                return Results.BadRequest("minPrice cannot be greater than maxPrice.");
+            }
+
+            var query = dbContext.Cars.AsNoTracking();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(car =>
+                    car.Model.Contains(search) || car.Brand!.Name.Contains(search));
+            }
+
+            if (brandId.HasValue)
+            {
+                query = query.Where(car => car.BrandId == brandId.Value);
+            }
+
+            if (minPrice.HasValue)
+            {
+                query = query.Where(car => car.DailyPrice >= minPrice.Value);
+            }
+
+            if (maxPrice.HasValue)
+            {
+                query = query.Where(car => car.DailyPrice <= maxPrice.Value);
+            }
+
+            if (year.HasValue)
+            {
+                query = query.Where(car => car.Year == year.Value);
+            }
+
+            if (available.HasValue)
+            {
+                query = query.Where(car => car.IsAvailable == available.Value);
+            }
+
+            query = sortBy?.ToLower() switch
+            {
+                "price" => query.OrderBy(car => car.DailyPrice),
+                "price_desc" => query.OrderByDescending(car => car.DailyPrice),
+                "year" => query.OrderBy(car => car.Year),
+                "year_desc" => query.OrderByDescending(car => car.Year),
+                _ => query.OrderBy(car => car.Id)
+            };
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(car => new CarSummaryDto(
                     car.Id,
                     car.Brand!.Name,
@@ -27,7 +93,7 @@ public static class CarsEndpoints
                     car.IsAvailable))
                 .ToListAsync();
 
-            return Results.Ok(cars);
+            return Results.Ok(new PagedResult<CarSummaryDto>(items, totalCount, page, pageSize));
         });
 
         // GET /cars/1
