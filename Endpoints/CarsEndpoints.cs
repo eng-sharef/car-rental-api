@@ -145,7 +145,8 @@ public static class CarsEndpoints
                 GetCarEndpointName,
                 new { id = carDto.Id },
                 carDto);
-        });
+                })
+        .RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
         // PUT /cars/1
         group.MapPut("/{id}", async (int id, UpdateCarDto updateCar, CarRentalContext dbContext) =>
@@ -171,7 +172,8 @@ public static class CarsEndpoints
             await dbContext.SaveChangesAsync();
 
             return Results.NoContent();
-        });
+                })
+        .RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
         // DELETE /cars/1
         group.MapDelete("/{id}", async (int id, CarRentalContext dbContext) =>
@@ -181,6 +183,7 @@ public static class CarsEndpoints
                 .ExecuteDeleteAsync();
 
             return Results.NoContent();
-        });
+                })
+        .RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
     }
 }

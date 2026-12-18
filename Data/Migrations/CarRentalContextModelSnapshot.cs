@@ -15,7 +15,7 @@ partial class CarRentalContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216172349_InitialCreate";
+    public override string LastMigrationId => "20261218160649_AddUsers";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -100,6 +100,41 @@ partial class CarRentalContextModelSnapshot : ModelSnapshot
                 b.HasIndex("BrandId");
 
                 b.ToTable("Cars");
+            });
+
+        modelBuilder.Entity("CarRental.Api.Models.User", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("FullName")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("PasswordHash")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Email")
+                    .IsUnique();
+
+                b.ToTable("Users");
             });
 
         modelBuilder.Entity("CarRental.Api.Models.Car", b =>

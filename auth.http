@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:5249
+
+### تسجيل زبون جديد
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Sharef Test",
+  "email": "customer@test.com",
+  "password": "Password123"
+}
+
+### دخول زبون
+# @name customerLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@test.com",
+  "password": "Password123"
+}
+
+### دخول أدمن
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@carrental.local",
+  "password": "Admin#12345"
+}
+
+### من أنا؟ (بتوكن الزبون)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### إضافة سيارة بدون توكن (لازم 401)
+POST {{baseUrl}}/cars
+Content-Type: application/json
+
+{ "model": "Yaris", "year": 2023, "dailyPrice": 28, "brandId": 1 }
+
+### إضافة سيارة بتوكن الزبون (لازم 403)
+POST {{baseUrl}}/cars
+Content-Type: application/json
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+{ "model": "Yaris", "year": 2023, "dailyPrice": 28, "brandId": 1 }
+
+### إضافة سيارة بتوكن الأدمن (لازم 201)
+POST {{baseUrl}}/cars
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{ "model": "Yaris", "year": 2023, "dailyPrice": 28, "brandId": 1 }
