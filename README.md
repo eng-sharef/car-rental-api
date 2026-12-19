@@ -1,4 +1,5 @@
 # Car Rental API
+![CI](https://github.com/eng-sharef/car-rental-api/actions/workflows/ci.yml/badge.svg)
 
 A REST API for a car rental service, built with **ASP.NET Core**, **Entity Framework Core**, and **SQL Server**. It supports browsing and filtering cars, user registration and login with **JWT**, role-based access (Admin / Customer), and a booking system with date-overlap protection and automatic pricing.
 
