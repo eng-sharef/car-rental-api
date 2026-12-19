@@ -1,5 +1,4 @@
-@baseUrl = http://localhost:5249
-
+@baseUrl = http://localhost:8080
 ### دخول زبون
 # @name customerLogin
 POST {{baseUrl}}/auth/login
