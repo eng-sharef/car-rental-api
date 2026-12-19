@@ -10,6 +10,8 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddValidation();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.AddCarRentalDb();
 
 var jwtKey = builder.Configuration["Jwt:Key"]
@@ -38,6 +40,9 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -46,7 +51,6 @@ app.MapAuthEndpoints();
 app.MapBookingsEndpoints();
 app.MapCarsEndpoints();
 app.MapBrandsEndpoints();
-
 app.MigrateDb();
 
 app.Run();

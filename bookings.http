@@ -19,7 +19,7 @@ POST {{baseUrl}}/bookings
 Content-Type: application/json
 Authorization: Bearer {{customerLogin.response.body.token}}
 
-{ "carId": 2, "startDate": "2027-01-10", "endDate": "2027-01-15" }
+{ "carId": 3, "startDate": "2027-01-10", "endDate": "2027-01-15" }
 
 ### 2) حجز متداخل (لازم 409)
 POST {{baseUrl}}/bookings

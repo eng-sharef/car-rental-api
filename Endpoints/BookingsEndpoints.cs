@@ -3,6 +3,7 @@ using CarRental.Api.Data;
 using CarRental.Api.Dtos;
 using CarRental.Api.Models;
 using Microsoft.EntityFrameworkCore;
+using CarRental.Api.Services;
 
 namespace CarRental.Api.Endpoints;
 
@@ -26,22 +27,12 @@ public static class BookingsEndpoints
                 return Results.Unauthorized();
             }
 
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+                       var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-            if (dto.StartDate < today)
+            var error = BookingRules.Validate(dto.StartDate, dto.EndDate, today);
+            if (error is not null)
             {
-                return Results.BadRequest("Start date cannot be in the past.");
-            }
-
-            if (dto.EndDate <= dto.StartDate)
-            {
-                return Results.BadRequest("End date must be after start date.");
-            }
-
-            var days = dto.EndDate.DayNumber - dto.StartDate.DayNumber;
-            if (days > MaxRentalDays)
-            {
-                return Results.BadRequest($"Maximum rental period is {MaxRentalDays} days.");
+                return Results.BadRequest(error);
             }
 
             var car = await dbContext.Cars
@@ -75,7 +66,7 @@ public static class BookingsEndpoints
                 UserId = userId,
                 StartDate = dto.StartDate,
                 EndDate = dto.EndDate,
-                TotalPrice = days * car.DailyPrice,
+                  TotalPrice = BookingRules.CalculateTotal(dto.StartDate, dto.EndDate, car.DailyPrice),
                 Status = BookingStatus.Confirmed
             };
 
