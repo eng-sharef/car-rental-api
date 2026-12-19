@@ -43,6 +43,7 @@ app.UseAuthorization();
 
 app.MapGet("/", () => "Car Rental API is running");
 app.MapAuthEndpoints();
+app.MapBookingsEndpoints();
 app.MapCarsEndpoints();
 app.MapBrandsEndpoints();
 

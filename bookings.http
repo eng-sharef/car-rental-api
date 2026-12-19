@@ -1,0 +1,83 @@
+@baseUrl = http://localhost:5249
+
+### دخول زبون
+# @name customerLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "customer@test.com", "password": "Password123" }
+
+### دخول أدمن
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@carrental.local", "password": "Admin#12345" }
+
+### 1) حجز صحيح (لازم 201)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+{ "carId": 2, "startDate": "2027-01-10", "endDate": "2027-01-15" }
+
+### 2) حجز متداخل (لازم 409)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+{ "carId": 2, "startDate": "2027-01-12", "endDate": "2027-01-18" }
+
+### 3) حجز بعده مباشرة، يوم التسليم هو بداية الجديد (لازم 201)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+{ "carId": 2, "startDate": "2027-01-15", "endDate": "2027-01-17" }
+
+### 4) تاريخ بالماضي (لازم 400)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+{ "carId": 2, "startDate": "2020-01-10", "endDate": "2020-01-12" }
+
+### 5) نهاية قبل البداية (لازم 400)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+{ "carId": 2, "startDate": "2027-02-10", "endDate": "2027-02-05" }
+
+### 6) بدون توكن (لازم 401)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+
+{ "carId": 1, "startDate": "2027-03-01", "endDate": "2027-03-03" }
+
+### 7) حجوزاتي (لازم قائمة فيها حجزين)
+GET {{baseUrl}}/bookings/my
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 8) كل الحجوزات بتوكن الزبون (لازم 403)
+GET {{baseUrl}}/bookings
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 9) كل الحجوزات بتوكن الأدمن (لازم 200)
+GET {{baseUrl}}/bookings
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### 10) إلغاء حجز رقم 1 (لازم 204)
+DELETE {{baseUrl}}/bookings/1
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+### 11) بعد الإلغاء، نفس الفترة صارت متاحة (لازم 201)
+POST {{baseUrl}}/bookings
+Content-Type: application/json
+Authorization: Bearer {{customerLogin.response.body.token}}
+
+{ "carId": 2, "startDate": "2027-01-12", "endDate": "2027-01-14" }
+
+### 12) حذف سيارة إلها حجوزات بتوكن الأدمن (لازم 409)
+DELETE {{baseUrl}}/cars/2
+Authorization: Bearer {{adminLogin.response.body.token}}

@@ -175,15 +175,21 @@ public static class CarsEndpoints
                 })
         .RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
 
-        // DELETE /cars/1
+               // DELETE /cars/1
         group.MapDelete("/{id}", async (int id, CarRentalContext dbContext) =>
         {
+            var hasBookings = await dbContext.Bookings.AnyAsync(b => b.CarId == id);
+            if (hasBookings)
+            {
+                return Results.Conflict("This car has bookings and cannot be deleted. Mark it as unavailable instead.");
+            }
+
             await dbContext.Cars
                 .Where(car => car.Id == id)
                 .ExecuteDeleteAsync();
 
             return Results.NoContent();
-                })
+        })
         .RequireAuthorization(policy => policy.RequireRole(Roles.Admin));
     }
 }
