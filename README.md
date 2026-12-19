@@ -158,6 +158,21 @@ All booking endpoints require authentication.
 
 The repository includes ready-to-run HTTP request files: `auth.http`, `cars.http`, and `bookings.http`. Open them in VS Code with the **REST Client** extension and click "Send Request". Run the login requests first, because later requests reuse the returned tokens.
 
+## Run with Docker
+
+Requires Docker Desktop.
+
+1. Copy `.env.example` to `.env` and fill in the values:
+   - `SA_PASSWORD`: a strong SQL Server password
+   - `JWT_KEY`: a random string of at least 32 characters
+   - `ADMIN_PASSWORD`: the password for the seeded admin account
+2. Start everything:
+   ```bash
+   docker compose up --build
+   ```
+3. The API is available at `http://localhost:8080`.
+
+The database data is kept in a Docker volume. Use `docker compose down -v` to reset it.
 ## Project Structure
 
 ```
@@ -176,7 +191,6 @@ CarRental.Api/
 - Global error handling with ProblemDetails responses
 - Automated tests (xUnit) for booking rules and endpoints
 - Safe handling of simultaneous bookings (database transaction or constraint)
-- Docker and Docker Compose setup
 - React front end
 
 ## Author
