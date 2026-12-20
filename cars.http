@@ -1,25 +1,40 @@
-GET http://localhost:5249/brands
+@baseUrl = http://localhost:8081
 
-###
-GET http://localhost:5249/cars
-
-###
-POST http://localhost:5249/cars
+### دخول الأدمن (شغّله أول واحد)
+# @name adminLogin
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "model": "Corolla",
+  "email": "admin@carrental.local",
+  "password": ""
+}
+
+### عرض الماركات
+GET {{baseUrl}}/brands
+
+### عرض كل السيارات
+GET {{baseUrl}}/cars
+
+### إضافة سيارة (أدمن)
+POST {{baseUrl}}/cars
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "model": "kia",
   "year": 2022,
   "dailyPrice": 35,
   "brandId": 1
 }
 
-###
-GET http://localhost:5249/cars/1
+### تفاصيل سيارة
+GET {{baseUrl}}/cars/1
 
-###
-PUT http://localhost:5249/cars/1
+### تعديل سيارة (أدمن)
+PUT {{baseUrl}}/cars/1
 Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
 
 {
   "model": "Corolla",
@@ -29,47 +44,9 @@ Content-Type: application/json
   "brandId": 1
 }
 
-###
-DELETE http://localhost:5249/cars/1
+### حذف سيارة (أدمن)
+DELETE {{baseUrl}}/cars/1
+Authorization: Bearer {{adminLogin.response.body.token}}
 
-
-
-###
-POST http://localhost:5249/cars
-Content-Type: application/json
-
-{ "model": "Camry", "year": 2023, "dailyPrice": 55, "brandId": 1 }
-
-###
-POST http://localhost:5249/cars
-Content-Type: application/json
-
-{ "model": "Elantra", "year": 2021, "dailyPrice": 30, "brandId": 2 }
-
-###
-POST http://localhost:5249/cars
-Content-Type: application/json
-
-{ "model": "Sportage", "year": 2022, "dailyPrice": 45, "brandId": 3 }
-
-###
-POST http://localhost:5249/cars
-Content-Type: application/json
-
-{ "model": "C200", "year": 2024, "dailyPrice": 120, "brandId": 4 }
-
-
-###
-GET http://localhost:5249/cars?search=cor
-
-###
-GET http://localhost:5249/cars?brandId=1&maxPrice=50
-
-###
-GET http://localhost:5249/cars?available=true&sortBy=price_desc
-
-###
-GET http://localhost:5249/cars?page=1&pageSize=2
-
-###
-GET http://localhost:5249/cars?minPrice=100&maxPrice=50
+### بحث وفلترة
+GET {{baseUrl}}/cars?search=cor&maxPrice=50&available=true&sortBy=price&page=1&pageSize=5

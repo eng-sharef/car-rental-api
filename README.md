@@ -170,7 +170,7 @@ Requires Docker Desktop.
    ```bash
    docker compose up --build
    ```
-3. The API is available at `http://localhost:8080`.
+3. The API is available at `http://localhost:8081`.
 
 The database data is kept in a Docker volume. Use `docker compose down -v` to reset it.
 ## Project Structure

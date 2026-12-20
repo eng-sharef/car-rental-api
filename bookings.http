@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:8080
+@baseUrl = http://localhost:8081
 ### دخول زبون
 # @name customerLogin
 POST {{baseUrl}}/auth/login
@@ -11,28 +11,28 @@ Content-Type: application/json
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
-{ "email": "admin@carrental.local", "password": "Admin#12345" }
+{ "email": "admin@carrental.local", "password": "" }
 
 ### 1) حجز صحيح (لازم 201)
 POST {{baseUrl}}/bookings
 Content-Type: application/json
 Authorization: Bearer {{customerLogin.response.body.token}}
 
-{ "carId": 3, "startDate": "2027-01-10", "endDate": "2027-01-15" }
+{ "carId": 5, "startDate": "2027-01-10", "endDate": "2027-01-15" }
 
 ### 2) حجز متداخل (لازم 409)
 POST {{baseUrl}}/bookings
 Content-Type: application/json
 Authorization: Bearer {{customerLogin.response.body.token}}
 
-{ "carId": 2, "startDate": "2027-01-12", "endDate": "2027-01-18" }
+{ "carId": 5, "startDate": "2027-01-12", "endDate": "2027-01-18" }
 
 ### 3) حجز بعده مباشرة، يوم التسليم هو بداية الجديد (لازم 201)
 POST {{baseUrl}}/bookings
 Content-Type: application/json
 Authorization: Bearer {{customerLogin.response.body.token}}
 
-{ "carId": 2, "startDate": "2027-01-15", "endDate": "2027-01-17" }
+{ "carId":3, "startDate": "2027-01-15", "endDate": "2027-01-17" }
 
 ### 4) تاريخ بالماضي (لازم 400)
 POST {{baseUrl}}/bookings
